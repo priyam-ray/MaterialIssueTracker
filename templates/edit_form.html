@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Edit Record</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f0f8ff;
+      padding: 40px;
+    }
+    .form-box {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-box">
+    <h2>Edit Record #{{ record.id }}</h2>
+    <form method="POST">
+      <label for="returnDate">Return Date</label>
+      <input type="date" name="returnDate" value="{{ record.return_date }}">
+
+      <label for="remarks">Remarks</label>
+      <textarea name="remarks">{{ record.remarks }}</textarea>
+
+      <button type="submit">Save Changes</button>
+    </form>
+  </div>
+</body>
+</html>

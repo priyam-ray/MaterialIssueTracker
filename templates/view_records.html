@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>View Records</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5faff;
+      padding: 30px;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+    }
+    img.logo {
+      display: block;
+      height: 50px;
+      margin: 0 auto 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    th.asc::after { content: " ▲"; }
+    th.desc::after { content: " ▼"; }
+
+    .btn {
+      padding: 5px 10px;
+      text-decoration: none;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .edit { background: #28a745; color: white; }
+    .delete { background: #dc3545; color: white; }
+    .deleted { color: red; font-weight: bold; }
+    .filter-btn {
+      margin: 10px 0;
+      padding: 6px 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+      padding: 4px;
+      font-size: 13px;
+    }
+  </style>
+  <script>
+    function toggleFilterRow() {
+      const row = document.getElementById("filter-row");
+      row.style.display = row.style.display === "none" ? "table-row" : "none";
+    }
+
+    function applyColumnFilters() {
+      const selects = document.querySelectorAll("#filter-row select");
+      const rows = document.querySelectorAll("tbody tr");
+
+      rows.forEach(row => {
+        const cells = row.querySelectorAll("td");
+        let show = true;
+        selects.forEach((sel, i) => {
+          if (sel.value && cells[i].textContent.trim() !== sel.value) {
+            show = false;
+          }
+        });
+        row.style.display = show ? "" : "none";
+      });
+    }
+
+    function enableSorting() {
+      const headers = document.querySelectorAll("th.sortable");
+      headers.forEach((th, idx) => {
+        th.addEventListener("click", () => {
+          const table = th.closest("table");
+          const tbody = table.querySelector("tbody");
+          const rows = Array.from(tbody.querySelectorAll("tr"));
+          const asc = !th.classList.contains("asc");
+
+          rows.sort((a, b) => {
+            let x = a.children[idx].textContent.trim();
+            let y = b.children[idx].textContent.trim();
+
+            if (!isNaN(x) && !isNaN(y)) {
+              return asc ? (Number(x) - Number(y)) : (Number(y) - Number(x));
+            }
+
+            x = x.toLowerCase();
+            y = y.toLowerCase();
+            return asc ? x.localeCompare(y) : y.localeCompare(x);
+          });
+
+          tbody.append(...rows);
+          headers.forEach(h => h.classList.remove("asc", "desc"));
+          th.classList.add(asc ? "asc" : "desc");
+        });
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", enableSorting);
+  </script>
+</head>
+<body>
+  <div class="container">
+    <img src="/static/ntpc_logo.png" alt="NTPC Logo" class="logo">
+    <h2>Material Records</h2>
+
+    <button class="filter-btn" onclick="toggleFilterRow()">🔍 Toggle Filters</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="sortable">ID</th>
+          <th class="sortable">Date</th>
+          <th class="sortable">Time</th>
+          <th class="sortable">Material</th>
+          <th class="sortable">Qty</th>
+          <th class="sortable">Unit</th>
+          <th class="sortable">Receiver ID</th>
+          <th class="sortable">Receiver Name</th>
+          <th class="sortable">Department</th>
+          <th class="sortable">Location</th>
+          <th class="sortable">Return Date</th>
+          <th class="sortable">Remarks</th>
+          <th class="sortable">Issuer</th>
+          {% if session.role == 'admin' %}<th>Deleted</th>{% endif %}
+          <th>Actions</th>
+        </tr>
+        <tr id="filter-row" style="display: none;">
+          {% set column_keys = ['id','issue_date','submission_time','material_desc','qty','unit','employee_id','name','dept','location','return_date','remarks','issuer'] %}
+          {% for col in column_keys %}
+          <td>
+            <select onchange="applyColumnFilters()">
+              <option value="">-- All --</option>
+              {% set options = records | map(attribute=col) | reject('equalto', None) | list | unique | sort %}
+              {% for val in options %}
+              <option value="{{ val }}">{{ val }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          {% endfor %}
+          {% if session.role == 'admin' %}<td></td>{% endif %}
+          <td></td>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>{{ r.issue_date }}</td>
+          <td>{{ r.submission_time or '-' }}</td>
+          <td>{{ r.material_desc }}</td>
+          <td>{{ r.qty }}</td>
+          <td>{{ r.unit }}</td>
+          <td>{{ r.employee_id }}</td>
+          <td>{{ r.name }}</td>
+          <td>{{ r.dept }}</td>
+          <td>{{ r.location }}</td>
+          <td>{{ r.return_date or '-' }}</td>
+          <td>{{ r.remarks or '-' }}</td>
+          <td>{{ r.issuer or '-' }}</td>
+          {% if session.role == 'admin' %}
+          <td class="{{ 'deleted' if r.deleted else '' }}">{{ 'Yes' if r.deleted else 'No' }}</td>
+          {% endif %}
+          <td>
+            {% if session.role == 'admin' or r.username == session.user %}
+            <a href="/edit/{{ r.id }}" class="btn edit">Edit</a>
+            {% endif %}
+            {% if session.role == 'admin' %}
+            <a href="/delete/{{ r.id }}" class="btn delete" onclick="return confirm('Delete this record?');">Delete</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

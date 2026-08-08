@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Preview Submission</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f8ff;
+      padding: 30px;
+    }
+    .box {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .label {
+      font-weight: bold;
+    }
+    .actions {
+      text-align: center;
+      margin-top: 25px;
+    }
+    button, a.button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      text-decoration: none;
+      background: #007bff;
+      color: white;
+      display: inline-block;
+    }
+    a.button {
+      background: #6c757d;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Preview Submission</h2>
+    {% for key, value in data.items() %}
+      {% if key != 'returnable' and key != 'returnDate' %}
+        <div class="field"><span class="label">{{ key.replace('_', ' ').capitalize() }}:</span> {{ value }}</div>
+      {% endif %}
+    {% endfor %}
+    {% if data.returnable %}
+      <div class="field"><span class="label">Returnable:</span> Yes</div>
+      <div class="field"><span class="label">Return Date:</span> {{ data.returnDate }}</div>
+    {% else %}
+      <div class="field"><span class="label">Returnable:</span> No</div>
+    {% endif %}
+
+    <div class="actions">
+      <form method="POST" action="/submit_confirm">
+        {% for key, value in data.items() %}
+          <input type="hidden" name="{{ key }}" value="{{ value }}">
+        {% endfor %}
+        <input type="hidden" name="returnable" value="{{ data.returnable }}">
+        <button type="submit">Confirm & Submit</button>
+      </form>
+      <a href="/submit" class="button">Go Back & Edit</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Material Submission</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #e8f0fe;
+      padding: 40px;
+    }
+    .form-container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    input[readonly] {
+      background-color: #f0f0f0;
+    }
+    .hidden {
+      display: none;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px;
+      width: 100%;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+    }
+    img.logo {
+      display: block;
+      height: 60px;
+      margin: 0 auto 20px;
+    }
+  </style>
+  <script>
+    function toggleReturnDate() {
+      const checkbox = document.getElementById("returnable");
+      const returnDateField = document.getElementById("returnDateField");
+      returnDateField.style.display = checkbox.checked ? "block" : "none";
+    }
+
+    const deptLocations = {
+      "Operations": "Control Room",
+      "Electrical": "Switchgear Room",
+      "Mechanical": "Workshop",
+      "Instrumentation": "Control Panel Zone",
+      "C&I": "C&I Workshop",
+      "Civil": "Construction Area",
+      "HR": "HR Department",
+      "Finance": "Accounts Section",
+      "IT": "IT Building",
+      "Store": "Store Yard",
+      "Admin": "Admin Block",
+      "Maintenance": "Maintenance Bay"
+    };
+
+    function autoFillLocation() {
+      const dept = document.getElementById("receiverDept").value;
+      document.getElementById("location").value = deptLocations[dept] || "";
+    }
+
+    window.onload = autoFillLocation;
+  </script>
+</head>
+<body>
+  <div class="form-container">
+    <img src="/static/ntpc_logo.png" alt="NTPC Logo" class="logo">
+    <h2>Material Issue Submission</h2>
+    <form method="POST" action="/preview">
+      <label for="materialDesc">Material Description</label>
+      <textarea name="materialDesc" required></textarea>
+
+      <label for="qty">Quantity</label>
+      <input type="text" name="qty" required>
+
+      <label for="unit">Unit</label>
+      <input type="text" name="unit" required>
+
+      <label for="location">Location</label>
+      <input type="text" id="location" name="location" required>
+
+      <label>
+        <input type="checkbox" id="returnable" name="returnable" value="yes" onclick="toggleReturnDate()">
+        Returnable
+      </label>
+
+      <div id="returnDateField" class="hidden">
+        <label for="returnDate">Return Date</label>
+        <input type="date" name="returnDate" min="{{ today }}">
+      </div>
+
+      <label for="remarks">Remarks</label>
+      <textarea name="remarks"></textarea>
+
+      <label for="issuer">Issuer's Name</label>
+      <input type="text" name="issuer" required>
+
+      <!-- Receiver details from session -->
+      <label for="receiverId">Receiver Employee ID</label>
+      <input type="text" value="{{ session.employee_id }}" readonly>
+
+      <label for="receiverName">Receiver Name</label>
+      <input type="text" value="{{ session.fullname }}" readonly>
+
+      <label for="receiverDept">Receiver Department</label>
+      <input type="text" id="receiverDept" value="{{ session.department }}" readonly>
+
+      <button type="submit">Preview</button>
+    </form>
+  </div>
+</body>
+</html>
